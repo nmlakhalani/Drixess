@@ -1,0 +1,109 @@
+/* Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #035C6A;
+      background-image: radial-gradient(circle at 50% 35%, #057586 0%, #035C6A 55%, #023F49 100%);
+      color: #FFF4EC;
+    }
+	
+	p {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      line-height: 0.1;
+      color: #F4D8C4;
+      max-width: 540px;
+      margin: 0 auto 1rem;
+    }
+	
+    /* Embossed / Elevated Center Card */
+    .jroom-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 3rem 2.5rem;
+      text-align: center;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #046B7B, #024E5A);
+      border: 1px solid rgba(255, 140, 66, 0.28);
+      /* Dual-layer shadow for embossed / raised depth */
+      box-shadow:
+        18px 18px 40px rgba(1, 30, 35, 0.65),
+        -10px -10px 30px rgba(8, 128, 146, 0.22),
+        inset 0 1px 0 rgba(255, 244, 236, 0.14);
+    }
+
+    .jroom-label {
+      display: block;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FF8C42;
+      margin-bottom: 1.75rem;
+    }
+
+    .jroom-input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.45em;
+      text-align: center;
+      color: #FFF4EC;
+      background-color: #02424C;
+      border: 2px solid rgba(255, 159, 102, 0.4);
+      border-radius: 10px;
+      outline: none;
+      box-shadow: inset 4px 4px 10px rgba(1, 28, 33, 0.6);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .jroom-input::placeholder {
+      color: rgba(244, 216, 196, 0.35);
+      letter-spacing: 0.2em;
+      font-weight: 500;
+    }
+
+    .jroom-input:focus {
+      background-color: #023A43;
+      border-color: #FF7A45;
+      box-shadow:
+        inset 4px 4px 10px rgba(1, 28, 33, 0.65),
+        0 0 0 4px rgba(255, 122, 69, 0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.95rem 2rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #022C33;
+      background-color: #FF7A45;
+      border: 2px solid #FF7A45;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(255, 122, 69, 0.28);
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #FF9466;
+      border-color: #FF9466;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(255, 122, 69, 0.38);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 12px rgba(255, 122, 69, 0.25);
+    }
