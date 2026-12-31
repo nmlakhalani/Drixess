@@ -24,12 +24,22 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.drixess.Main;
 import com.drixess.lang.Position;
 
+/* 
+	devlopment note:
+	Line 173: add a HTML page cancelling and freeing a session...
+*/
+
 public class Server {
 	
 	OutputStream out=null;
+	//sessionID, gameObject
 	ConcurrentHashMap<String, Main> idList=new ConcurrentHashMap<>();
+	//waitingID, sessionID
+	ConcurrentHashMap<String, String> waitList=new ConcurrentHashMap<>();
+	//latest playing side page
+	String latestPage=null;
 	
-	public void setWriter(OutputStream out) {
+	private void setWriter(OutputStream out) {
 		this.out=out;
 	}
 	
@@ -55,7 +65,7 @@ public class Server {
 		return line;
 	}
 	
-	public String uidGenerator() {
+	private String uidGenerator() {
 		String hold=UUID.randomUUID().toString();
 		if(this.idList.get(hold)!=null) hold=uidGenerator(); 
 		return hold;
@@ -120,17 +130,22 @@ public class Server {
 		
 	}
 	
-	public void handle(String path, String body, String method) {
+	private void handle(String path, String body, String method) {
 		if (method.equals("OPTIONS")) {
             sendResponse("200 OK", "", "text/plain");
         } else if (method.equals("GET")) {
-            doGet(path);
+            //only 25 active sessions are allowed
+			if(idList.size()!=25) { doGet(path); } else {
+				sendResponse("503 Service Unavailable",
+								"Server is full, try again after a while...",
+								"text/plain");
+			}
         } else {
             sendResponse("405 Method Not Allowed", "Method not supported.", "text/plain");
         }
 	}
 	
-	public static String contactInstance(Main roomInstance, String from, String to) {
+	private static String contactInstance(Main roomInstance, String from, String to) {
 		int fromRow=from.charAt(2);
 		int fromCol=from.charAt(4);
 		int toRow=to.charAt(2);
@@ -144,14 +159,51 @@ public class Server {
 		return roomInstance.run(posFrom, posTo);
 	}
 	
+	private void discard() {
+		sendResponse("404 Not Found", "", "text/plain");
+	}
+	
 	public void doGet(String path) {
-		if(path.equals("/join-room/")) {
+		String temp=null;
+		String tempOther=null;
+		Main session=null;
+		if(path.equals("/create-room")) {
 			
+		} else if(idList.get(path.substring("/".length()))!=null) {
+			sendResponse("200 OK", latestPage, "text/html");
+		} else if(path.equals("/join-room")) {
+			
+		} else if(path.startsWith("/event")) {
+			//temp -> waitingID
+			temp=path.substring("/event?id=".length());
+			//put a match draw page here...
+			//sessionID
+			tempOther=waitList.get(temp);
+			if(tempOther==null) sendResponse("409 Conflict", "already listening", "text/plain");
+			waitList.remove(temp);
+			session=idList.get(tempOther);
+			while(true) {
+				//tempOther -> the waiting page which is to be resolved...
+				/* tempOther will stay null until the playing sides move actually commits and
+					resulting pages are generated, passing the control to waiting side in the
+					next run, so let it sleep until the code is available */
+				try {
+					tempOther=session.getResolvedPage();
+					if(tempOther!=null) {
+						Thread.sleep(100);
+						break;
+					}
+					Thread.sleep(10);
+				} catch(Exception e) {
+					System.err.println("Thread failure...");
+				}
+			}				
+			sendResponse("200 OK", tempOther, "text/event-stream");
 		} else {
 			if(idList.get(path.substring(1, path.indexOf("-")))!=null) {
 				
 			} else {
-				
+				discard();
 			}
 		}
 	}

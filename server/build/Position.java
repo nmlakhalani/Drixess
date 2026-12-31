@@ -18,4 +18,9 @@ public class Position {
 		return this.col;
 	}
 	
+	public boolean equals(Position pos) {
+		if(this.row==pos.getRow() && this.col==pos.getCol()) return true;
+		return false;
+	}
+	
 }

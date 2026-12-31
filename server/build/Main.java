@@ -7,14 +7,29 @@ import java.util.ArrayList;
 import com.drixess.Server;
 import com.drixess.lang.Piece;
 import com.drixess.lang.Position;
+import com.drixess.tools.ServerTime;
+
+/*
+	development notes:
+	quick: make sure to check dynamic/time_update.js first...
+	quick: also check dynamic/fetch.html
+*/
 
 public class Main {
 	
-	ArrayList<Piece> whiteDefeated;
-	ArrayList<Piece> blackDefeated;
-	Piece[][] board;
-	Position[] whiteMap;
-	Position[] blackMap;
+	private ArrayList<Piece> whiteDefeated;
+	private ArrayList<Piece> blackDefeated;
+	private Piece[][] board;
+	private Position[] whiteMap;
+	private Position[] blackMap;
+	private ServerTime originTime;
+	private int[] blackTime;
+	private int[] whiteTime;
+	//waiting turn's page
+	private volatile String resolvedPage=null;
+	
+	private final static String activeJSLink="drixess.vercel.app/dynamic/scripts/board.js";
+	private final static String passiveJSLink="drixess.vercel.app/dynamic/scripts/board_inactive.js";
 	
 	public Main() {
 		//other 15 pieces (excluding king) + promoted pawns (can be 8 at max) = 23
@@ -25,6 +40,10 @@ public class Main {
 		setDefaultPos();
 		this.whiteKingForbiddenFrom=new ArrayList<>();
 		this.blackKingForbiddenFrom=new ArrayList<>();
+	}
+	
+	public void setOriginTime() {
+		this.originTime=ServerTime.now();
 	}
 	
 	private void setDefaultPos() {
@@ -95,15 +114,91 @@ public class Main {
 		this.whiteMap[Piece.PAWN_H.getIndex()]		=p;
 		p=new Position('7', 'a');
 		this.blackMap[Piece.PAWN_H.getIndex()]		=p;
+		updateBoard();
 	}
 	
-	private Object[] getResultHTML(boolean forWhite) {
-		Object[] retObj=new Object[2];
-		String link="drixess.netlify.app/dynamic/pages/board_black.html";
-		if(forWhite) link="drixess.netlify.app/dynamic/pages/board_white.html";
+	public String getResolvedPage() {
+		if(this.resolvedPage!=null) return this.resolvedPage;
+		return null;
+	}
+	
+	private String[] getResultHTML() {
+		ArrayList<String> whiteIds=new ArrayList<>();
+		ArrayList<String> blackIds=new ArrayList<>();
+		String[] retObj=new String[2];
 		//Server.getTemplate(String link);
-		
-		
+		StringBuilder sb=null;
+		String temp=null;
+		String whiteBoard=Server.getTemplate("drixess.vercel.app/dynamic/pages/board_white.html");
+		String blackBoard=Server.getTemplate("drixess.vercel.app/dynamic/pages/board_black.html");
+		for(int i=0; i<8; i++) {
+			for(int j=0; j<8; j++) {
+				//construct the "{{r-c-}}" string
+				sb=new StringBuilder();
+				sb.append("{{r");
+				sb.append((char)(49+i));
+				sb.append("c");
+				sb.append((char)(97+j));
+				sb.append("}}");
+				if(this.board[i][j]!=Piece.NUL) {
+					temp=sb.toString();
+					if(this.whiteMap[this.board[i][j].getIndex()].equals(new Position(49+i, 97+j))) 
+							whiteIds.add("#"+temp.substring("{{".length()+temp.lastIndexOf("}}")));
+					if(this.blackMap[this.board[i][j].getIndex()].equals(new Position(49+i, 97+j))) 
+							blackIds.add("#"+temp.substring("{{".length()+temp.lastIndexOf("}}")));
+					whiteBoard=whiteBoard.replace(temp, this.board[i][j].getHtmlEqu());
+					blackBoard=blackBoard.replace(temp, this.board[i][j].getHtmlEqu());
+				} else {
+					//let the cells which are empty be empty...
+					whiteBoard=whiteBoard.replace(temp, "");
+					blackBoard=blackBoard.replace(temp, "");
+				}
+				sb=null; //mark it for GC
+			}
+		}
+		//now make sure that we use the whiteIds and blackIds to "{{white}}",
+		//and "{{black}}" respectively...
+		sb=new StringBuilder();
+		for(int k=0; k<whiteIds.size(); k++) {
+			sb.append(whiteIds.get(k));
+			if(k!=(blackIds.size()-1)) sb.append(", ");
+		}
+		whiteBoard=whiteBoard.replace("{{white}}", sb.toString());
+		blackBoard=blackBoard.replace("{{white}}", sb.toString());
+		sb=new StringBuilder();
+		for(int l=0; l<blackIds.size(); l++)  {
+			sb.append(blackIds.get(l));
+			if(l!=(blackIds.size()-1)) sb.append(", ");
+		}
+		whiteBoard=whiteBoard.replace("{{black}}", sb.toString());
+		blackBoard=blackBoard.replace("{{black}}", sb.toString());
+		//resolve "{{white_king}}"
+		sb=new StringBuilder();
+		sb.append("r");
+		sb.append((char)whiteMap[Piece.KING.getIndex()].getRow());
+		sb.append("c");
+		sb.append((char)whiteMap[Piece.KING.getIndex()].getCol());
+		whiteBoard=whiteBoard.replace("{{white_king}}", sb.toString());
+		blackBoard=blackBoard.replace("{{white_king}}", sb.toString());
+		//resolve "{{black_king}}"
+		sb=new StringBuilder();
+		sb.append("r");
+		sb.append((char)blackMap[Piece.KING.getIndex()].getRow());
+		sb.append("c");
+		sb.append((char)blackMap[Piece.KING.getIndex()].getCol());
+		whiteBoard=whiteBoard.replace("{{black_king}}", sb.toString());
+		blackBoard=blackBoard.replace("{{black_king}}", sb.toString());
+		//resolve "{{board_js}}"
+		if(isWhiteTurn) {
+			whiteBoard=whiteBoard.replace("{{board_js}}", Main.activeJSLink);
+			blackBoard=blackBoard.replace("{{board_js}}", Main.passiveJSLink);
+		}
+		if(!isWhiteTurn) {
+			whiteBoard=whiteBoard.replace("{{board_js}}", Main.passiveJSLink);
+			blackBoard=blackBoard.replace("{{board_js}}", Main.activeJSLink);
+		}
+		retObj[0]=whiteBoard;
+		retObj[1]=blackBoard;
 		return retObj;
 	}
 	
@@ -309,16 +404,27 @@ public class Main {
 	
 	
 	public String run(Position from, Position to) {
+		this.resolvedPage=null;
 		String retPage=null;
 		Piece fromPiece=this.board[49-from.getRow()][97-from.getCol()];
 		Piece toPiece=this.board[49-to.getRow()][97-to.getCol()];
 		boolean isToDefeated=false;
 		
+		if(fromPiece==Piece.NUL) return null; //can't be an empty cell...
+		//validity check
+		Position tempPos=null;
+		if(isWhiteTurn) tempPos=this.whiteMap[fromPiece.getIndex()];
+		if(!isWhiteTurn) tempPos=this.blackMap[fromPiece.getIndex()];
+		if(from.equals(tempPos) ||
+			from.equals(tempPos)) return null; /*a white can only move it's own piece,
+			applies equally to the black, as well...*/
+		tempPos=null; //mark for GC
+		
 		if(isFirstCall) { isFirstCall=false; /* do something */ }
 		
 		if(fromPiece==Piece.KNIGHT_LEFT || fromPiece==Piece.KNIGHT_RIGHT) {
 			Main.isValidHalfMove(from, to);
-		
+			
 		}
 		if(fromPiece==Piece.BISHOP_LEFT || fromPiece==Piece.BISHOP_RIGHT) {
 			isValidDiagonalMove(from, to);
