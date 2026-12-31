@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Room</title>
+<link rel="stylesheet" href="drixess.vercel.app/frontend/styles/create_room.css">
+</head>
+<body>
+  <main class="time-card">
+    <form action="#" method="post">
+      <h1 class="card-title">Set Time</h1>
+
+      <div class="time-slots">
+        <div class="slot-group">
+          <input
+            type="text"
+            id="hours"
+            name="hours"
+            class="time-input"
+            placeholder="00"
+            inputmode="numeric"
+            maxlength="2"
+            pattern="[0-9]{1,2}"
+            aria-label="Hours"
+            required
+          >
+          <label for="hours" class="slot-label">HH</label>
+        </div>
+
+        <span class="separator" aria-hidden="true">:</span>
+
+        <div class="slot-group">
+          <input
+            type="text"
+            id="minutes"
+            name="minutes"
+            class="time-input"
+            placeholder="00"
+            inputmode="numeric"
+            maxlength="2"
+            pattern="[0-5]?[0-9]"
+            aria-label="Minutes"
+            required
+          >
+          <label for="minutes" class="slot-label">mm</label>
+        </div>
+
+        <span class="separator" aria-hidden="true">:</span>
+
+        <div class="slot-group">
+          <input
+            type="text"
+            id="seconds"
+            name="seconds"
+            class="time-input"
+            placeholder="00"
+            inputmode="numeric"
+            maxlength="2"
+            pattern="[0-5]?[0-9]"
+            aria-label="Seconds"
+            required
+          >
+          <label for="seconds" class="slot-label">ss</label>
+        </div>
+
+        <span class="separator" aria-hidden="true">:</span>
+
+        <div class="slot-group decisecond">
+          <input
+            type="text"
+            id="deciseconds"
+            name="deciseconds"
+            class="time-input"
+            placeholder="0"
+            inputmode="numeric"
+            maxlength="1"
+            pattern="[0-9]"
+            aria-label="Deciseconds"
+            required
+          >
+          <label for="deciseconds" class="slot-label">d</label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Create Room</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -12,7 +12,7 @@ color: #e0d9ea;
 -webkit-text-stroke: 0.5px gray;
 }
 </style>
-<link rel="stylesheet" href="drixess.netlify.app/dynamic/styles/board.css">
+<link rel="stylesheet" href="drixess.vercel.app/dynamic/styles/board.css">
 </head>
 <body>
 <span>
@@ -36,7 +36,7 @@ color: #e0d9ea;
 <td id="r1cb">{{r1cb}}</td>
 <td id="r1cc">{{r1cc}}</td>
 <td id="r1cd">{{r1cd}}</td>
-<td id="r1ce" name="white_king">{{r1ce}}</td>
+<td id="r1ce">{{r1ce}}</td>
 <td id="r1cf">{{r1cf}}</td>
 <td id="r1cg">{{r1cg}}</td>
 <td id="r1ch">{{r1ch}}</td>
@@ -113,14 +113,19 @@ color: #e0d9ea;
 <td id="r8cb">{{r8cb}}</td>
 <td id="r8cc">{{r8cc}}</td>
 <td id="r8cd">{{r8cd}}</td>
-<td id="r8ce" name="black_king">{{r8ce}}</td>
+<td id="r8ce">{{r8ce}}</td>
 <td id="r8cf">{{r8cf}}</td>
 <td id="r8cg">{{r8cg}}</td>
 <td id="r8ch">{{r8ch}}</td>
 </tr>
 </table>
 <p id="note">Press space to commit the move, after selecting a move...</p>
-<script src="board.js"></script>
-<script src="plugin.js"></script>
+<script src="{{board_js}}"></script>
+<script>
+const welid=document.getElementById('{{black_king}}');
+welid.setAttribute("name", "black_king");
+const belid=document.getElementById('{{white_king}}');
+belid.setAttribute("name", "white_king");
+</script>
 </body>
 </html>

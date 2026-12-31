@@ -1,8 +1,8 @@
 const TIME_LIMIT = {
       hours: 0,
-      minutes: 5,
+      minutes: 0,
       seconds: 0,
-      milliseconds: 0,
+      milliseconds: 0
     };
     // ==========================================
 

@@ -1,7 +1,20 @@
-<frameset cols="62%, 38%">
-<frame src="{{board_source}}" name="frame1" scrolling="no" noresize>
+<!DOCTYPE html>
+<html>
+<head>
+<title>Drixess</title>
+<script>
+const id="{{session_id}}";
+function init() {
+const target='drixess.vercel.app/api/{{side}}/'+id;
+document.getElementById('frame1').contentWindow.location.replace(target);
+}
+</script>
+</head>
+<frameset cols="62%, 38%" onload="init()">
+<frame id="frame1" scrolling="no" noresize>
 <frameset rows="50%, 50%">
-<frame src="{{timer_white}}" name="frame2" scrolling="no" noresize>
-<frame src="{{timer_black}}" name="frame3" scrolling="no" noresize>
+<frame src="drixess.vercel.app/dynamic/pages/stopwatch_white.js" name="frame2" scrolling="no" noresize>
+<frame src="drixess.vercel.app/dynamic/pages/stopwatch_black.js" name="frame3" scrolling="no" noresize>
 </frameset>
 </frameset>
+</html>
